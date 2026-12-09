@@ -1,50 +1,67 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Neowise Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Простота запуска
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Проект запускается на Node.js 20+ командой `node server.mjs` без внешних сервисов,
+API-ключей и установки зависимостей. Поведение выданного `mock-ai.mjs` сохраняется.
+Разработка и демонстрация используют учебные данные. Это обеспечивает независимую
+локальную проверку без настройки инфраструктуры.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Контракт API
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Сервер проверяет вход до вызова модели. Ошибки ввода клиента и сбои модели
+обрабатываются раздельно. HTTP-коды и JSON для `POST /api/triage` соответствуют README:
+невалидный ввод — HTTP 400 и `{"status":"invalid_input"}`; успех — HTTP 200 и
+`{"status":"ready","topic":"…","draft":"…"}`; сбой модели — HTTP 200 и
+`{"status":"manual_review","topic":null,"draft":null}`. Точные примеры запросов
+и ответов фиксируются в `spec.md` как критерии приемки.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Проверка результата AI
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Сервер возвращает `ready` только после проверки темы (`delivery`, `pricing`, `other`)
+и строкового черновика, непустого после удаления краевых пробелов. Ошибка модели,
+неподходящие данные или превышение лимита ожидания 300 мс переводят заявку
+на ручную проверку (`manual_review`). Ответ AI не считается готовым без серверной проверки.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Решение принимает менеджер
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Интерфейс показывает тему и черновик для просмотра. Менеджер самостоятельно решает,
+что отправить клиенту; автоматическая отправка не предусмотрена. При ручной проверке
+интерфейс понятно объясняет следующий шаг менеджеру и очищает предыдущий черновик,
+чтобы устаревший ответ не был принят за результат текущей заявки.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Воспроизводимая приемка
+
+В проекте есть хотя бы один исполнимый тест сбоя и точная команда его запуска.
+Проверяющий сверяет результат с критериями `spec.md` и отдельно указывает,
+что проверено автоматически и что вручную. Невыполненный критерий возвращается
+разработчику с шагами воспроизведения, ожидаемым и фактическим результатом.
+
+## Границы проекта
+
+README задает исходное задание; `spec.md` конкретизирует его проверяемыми примерами
+в рамках пяти принципов. Изменения конституции не означают выполнения требований
+в коде. Сдача по README включает PR, SHA проверяемого коммита, команды запуска
+и тестов, описание использования AI и проверок, пользу для менеджера и способ ее измерения.
+Численные эффекты указываются только при наличии измерений.
+
+## Порядок разработки и приемки
+
+Реализация начинается только после согласования `spec.md` владельцем.
+До согласования допускается подготовка спецификации; исходный код и тесты не изменяются.
+Приемка фиксирует выполненные и невыполненные критерии и доказательства проверок;
+подготовленный комплект не приравнивается к внедрению или приемке.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Конституция обязательна для спецификации, плана, реализации и приемки.
+Изменения принципов оформляются явно с обоснованием и согласуются с владельцем.
+При изменении сверяется соответствие README и зависимых документов; противоречия
+выносятся на согласование до реализации. Версия изменяется по SemVer: MAJOR —
+несовместимое изменение или удаление принципов, MINOR — новые принципы или существенное
+расширение правил, PATCH — уточнения без изменения смысла. При каждом пересмотре
+обновляется дата изменения; при проверке результата оценивается соблюдение конституции.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-09 | **Last Amended**: 2026-12-09
